@@ -1,4 +1,4 @@
-# random-patches-forest
+# Random patches for tree ensembles
 
 Train a tree-based ensemble on datasets that **do not fit in memory** by
 sampling small random patches (subsets of rows *and* columns) and fitting
@@ -39,21 +39,7 @@ https://orbi.uliege.be/handle/2268/130099
 
 ## How it works
 
-```mermaid
-flowchart LR
-    D[(Dataset on disk<br/>larger than RAM)]
-    subgraph Training loop x N estimators
-        S[Patch sampler<br/>pick random rows + columns]
-        F[Fit one decision tree<br/>on the small patch]
-        S --> F
-    end
-    D -->|one patch at a time| S
-    F --> E[Ensemble<br/>trees + their feature subsets]
-    Q[Query X] --> P{Predict}
-    E --> P
-    P -->|classifier| V[Average class probabilities → vote]
-    P -->|regressor| A[Average predictions]
-```
+![Random patches for tree ensembles · Architecture and data flow](docs/architecture.svg)
 
 Key detail: each tree is trained on a different feature subset, so at
 prediction time every tree is fed **only its own columns**, and the
